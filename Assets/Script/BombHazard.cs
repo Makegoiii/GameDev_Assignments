@@ -52,5 +52,6 @@ public class BombHazard : Hazard
             Destroy(fx, explosionFxTime);
         }
         Sfx.PlayAt(SoundEvent.Explosion, transform.position);
+        Fx.Explosion(transform.position);
     }
 }

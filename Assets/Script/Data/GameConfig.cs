@@ -22,6 +22,9 @@ public class GameConfig : ScriptableObject
     public ItemValues items;
     public BossStats boss;
 
+    [Header("Juice (Assignment 13)")]
+    public FxSettings fx;
+
     [Header("Levels (order = level select order)")]
     public List<LevelData> levels = new List<LevelData>();
 

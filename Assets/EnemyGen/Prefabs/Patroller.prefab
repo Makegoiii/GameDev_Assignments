@@ -1691,9 +1691,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 26b35ea187d6c4837ae5bcd1a9d80ab8, type: 2}
-  - {fileID: 2100000, guid: 07e8084b77fbd48b199b388c57a4db2a, type: 2}
-  - {fileID: 2100000, guid: 76b8bef06a56c4888a1c7977872d2b69, type: 2}
+  - {fileID: 2100000, guid: c5abfca256aac45109b5b2a3366f84d8, type: 2}
+  - {fileID: 2100000, guid: 87b8f6ede0874499b86d3888b1ebd83b, type: 2}
+  - {fileID: 2100000, guid: 450507f494c004c89815efeb83505c78, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2311,6 +2311,7 @@ GameObject:
   - component: {fileID: 584649235382105792}
   - component: {fileID: 189152408385992431}
   - component: {fileID: 2163716124378985519}
+  - component: {fileID: 5466658656285356218}
   m_Layer: 0
   m_Name: Patroller
   m_TagString: Untagged
@@ -2524,6 +2525,7 @@ MonoBehaviour:
   normalColor: {r: 0.78, g: 0.66, b: 0.46, a: 1}
   warnColor: {r: 1, g: 0, b: 0, a: 1}
   blinkSpeed: 14
+  warnSoundInterval: 1.5
 --- !u!114 &189152408385992431
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2537,7 +2539,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   stats: {fileID: 11400000, guid: 1eb9d58c5a6e4e458b5083b62c684886, type: 2}
-  hitFlashTime: 0.08
 --- !u!114 &2163716124378985519
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2553,3 +2554,15 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: 1eb9d58c5a6e4e458b5083b62c684886, type: 2}
   waypoints: []
   waypointTolerance: 0.5
+--- !u!114 &5466658656285356218
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9136314149627736321}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0190dafc188e43339a485bd36e2f56b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlash

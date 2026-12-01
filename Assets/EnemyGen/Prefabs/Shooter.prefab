@@ -361,6 +361,7 @@ GameObject:
   - component: {fileID: 7131056642415625921}
   - component: {fileID: 2331871462669444217}
   - component: {fileID: 4915981675798785153}
+  - component: {fileID: 1768037461247403154}
   m_Layer: 0
   m_Name: Shooter
   m_TagString: Untagged
@@ -575,6 +576,7 @@ MonoBehaviour:
   normalColor: {r: 0.43, g: 0.48, b: 0.29, a: 1}
   warnColor: {r: 1, g: 0, b: 0, a: 1}
   blinkSpeed: 14
+  warnSoundInterval: 1.5
 --- !u!114 &2331871462669444217
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -588,7 +590,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
   stats: {fileID: 11400000, guid: c033ea712b7d4d21bb114272194cbd6c, type: 2}
-  hitFlashTime: 0.08
 --- !u!114 &4915981675798785153
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -604,6 +605,18 @@ MonoBehaviour:
   stats: {fileID: 11400000, guid: c033ea712b7d4d21bb114272194cbd6c, type: 2}
   projectilePrefab: {fileID: 1623275109272028035, guid: 6e53df1fa005b4f5abf7e0a264ea091f, type: 3}
   muzzle: {fileID: 7353710366893609079}
+--- !u!114 &1768037461247403154
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 853209946924460970}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0190dafc188e43339a485bd36e2f56b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFlash
 --- !u!1 &883878789005849966
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,9 +1123,9 @@ SkinnedMeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 26b35ea187d6c4837ae5bcd1a9d80ab8, type: 2}
-  - {fileID: 2100000, guid: 07e8084b77fbd48b199b388c57a4db2a, type: 2}
-  - {fileID: 2100000, guid: 76b8bef06a56c4888a1c7977872d2b69, type: 2}
+  - {fileID: 2100000, guid: c5abfca256aac45109b5b2a3366f84d8, type: 2}
+  - {fileID: 2100000, guid: 87b8f6ede0874499b86d3888b1ebd83b, type: 2}
+  - {fileID: 2100000, guid: 450507f494c004c89815efeb83505c78, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
