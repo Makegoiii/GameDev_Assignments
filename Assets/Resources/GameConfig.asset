@@ -15,6 +15,7 @@ MonoBehaviour:
   player: {fileID: 11400000, guid: 736ce89946a94717892a00df87895bfd, type: 2}
   items: {fileID: 11400000, guid: b45ad32b80844d85b564b01a9ec26133, type: 2}
   boss: {fileID: 11400000, guid: 586ed04bed0845e897029dcebffecaf2, type: 2}
+  fx: {fileID: 11400000, guid: f4cc79c4f26ba49d98d431b50615b8ec, type: 2}
   levels:
   - {fileID: 11400000, guid: b9271460f1e9458abbf2108c04b0d1ad, type: 2}
   - {fileID: 11400000, guid: f011bf16a49b4362818c1eb53a5d8a69, type: 2}
@@ -52,6 +53,7 @@ MonoBehaviour:
     heartWeight: 0
   defaults:
     musicVolume: 0.8
+    sfxVolume: 1
     musicOn: 1
     fullscreen: 1
     playerName: 

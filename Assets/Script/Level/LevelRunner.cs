@@ -7,6 +7,7 @@ using UnityEngine.AI;
 public class LevelRunner : MonoBehaviour
 {
     const float NAVMESH_SNAP_RADIUS = 3f;
+    const float WIN_FX_HEIGHT = 2f;
 
     [Header("Scene links (set by the builder)")]
     [SerializeField] GameObject exitObject;
@@ -139,6 +140,7 @@ public class LevelRunner : MonoBehaviour
         finished = true;
         GetComponent<HazardRain>().Stop();
         Sfx.Play(SoundEvent.Win);
+        if (player != null) Fx.Burst(FxEvent.Win, player.transform.position + Vector3.up * WIN_FX_HEIGHT);
 
         int score = CalculateScore();
         bool isNewBest = SaveSystem.RecordLevelComplete(Level.levelNumber, score, Level.levelNumber + 1);

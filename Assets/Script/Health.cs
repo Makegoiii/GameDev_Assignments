@@ -10,6 +10,9 @@ public class Health : MonoBehaviour
 
     public static event Action Damaged;
 
+    const float BODY_CENTER = 1f;
+    Vector3 Center => transform.position + Vector3.up * BODY_CENTER;
+
     int hp;
     bool invincible;
     Renderer[] renderers;
@@ -34,6 +37,7 @@ public class Health : MonoBehaviour
             return;
         }
         Sfx.Play(SoundEvent.PlayerHurt);
+        Fx.PlayerHurt(Center);
         Damaged?.Invoke();
         StartCoroutine(Invincibility());
     }
@@ -43,6 +47,7 @@ public class Health : MonoBehaviour
         hp = Mathf.Min(hp + amount, MaxHp);
         Debug.Log("HEAL! HP: " + hp);
         Sfx.Play(SoundEvent.Heal);
+        Fx.Burst(FxEvent.Heal, Center);
     }
 
     IEnumerator Invincibility()

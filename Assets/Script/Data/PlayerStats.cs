@@ -26,7 +26,11 @@ public class PlayerStats : ScriptableObject
     [Min(0f)] public float aimAssistRange;
 
     [Header("FPS look (Counter-Strike style)")]
-    [Min(0f)] public float mouseSensitivity = 0.12f;
+    [Tooltip("Degrees per mouse count on desktop (cursor locked).")]
+    [Min(0f)] public float mouseSensitivity = 0.25f;
+    [Min(1.01f)] public float mouseSensitivityStep = 1.15f;
+    [Min(0.01f)] public float mouseSensitivityMin = 0.03f;
+    [Min(0.01f)] public float mouseSensitivityMax = 2f;
     [Min(0f)] public float touchSensitivity = 0.2f;
     [Min(0f)] public float gamepadLookSpeed = 160f;
     [Range(10f, 89f)] public float maxPitch = 80f;

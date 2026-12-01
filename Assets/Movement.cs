@@ -23,6 +23,7 @@ public class Movement : MonoBehaviour
     private int coinsCollected = 0;
     private int totalCoins;
     private bool grounded = false;
+    private float fallSpeed;
     private float timeLeft;
     private bool gameOver = false;
 
@@ -89,6 +90,7 @@ public class Movement : MonoBehaviour
             rb.linearVelocity = v;
             rb.AddForce(Vector3.up * stats.jumpImpulse, ForceMode.Impulse);
             Sfx.Play(SoundEvent.Jump);
+            Fx.Burst(FxEvent.JumpDust, feet.position);
         }
     }
 
@@ -99,7 +101,9 @@ public class Movement : MonoBehaviour
         if (gameOver || PauseMenu.IsPaused) return;
 
         move = ReadMove();
+        bool wasGrounded = grounded;
         grounded = Physics.CheckSphere(feet.position, groundRadius, groundMask);
+        TrackLanding(wasGrounded);
 
         Vector3 flat = rb.linearVelocity;
         flat.y = 0f;
@@ -123,7 +127,9 @@ public class Movement : MonoBehaviour
         if (Keyboard.current != null && Keyboard.current.xKey.isPressed)
             fireHeld = true;
 
-        if (Mouse.current != null && Mouse.current.rightButton.isPressed)
+        Mouse mouse = Mouse.current;
+        bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
+        if (mouse != null && (mouse.rightButton.isPressed || (cursorLocked && mouse.leftButton.isPressed)))
             fireHeld = true;
 
         if (shooter != null)
@@ -137,6 +143,17 @@ public class Movement : MonoBehaviour
             Sfx.Play(SoundEvent.Lose);
             Restart();
         }
+    }
+
+    void TrackLanding(bool wasGrounded)
+    {
+        if (!grounded)
+        {
+            fallSpeed = Mathf.Max(fallSpeed, -rb.linearVelocity.y);
+            return;
+        }
+        if (!wasGrounded) Fx.Landed(feet.position, fallSpeed);
+        fallSpeed = 0f;
     }
 
     void FixedUpdate()
@@ -161,6 +178,7 @@ public class Movement : MonoBehaviour
 
         if (other.CompareTag("Coin"))
         {
+            Fx.Burst(FxEvent.Pickup, other.transform.position);
             Destroy(other.gameObject);
             coinsCollected++;
             ShowCoins();

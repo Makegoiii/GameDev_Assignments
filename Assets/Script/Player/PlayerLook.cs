@@ -10,6 +10,7 @@ public class PlayerLook : MonoBehaviour
 {
     const int NO_TOUCH = -1;
     const float FALLBACK_EYE_HEIGHT = 1.6f;
+    const string SENS_PREF_KEY = "mouseSensitivity";
 
     public float Yaw { get; private set; }
     public float Pitch { get; private set; }
@@ -18,14 +19,19 @@ public class PlayerLook : MonoBehaviour
     PlayerStats stats;
     float eyeOffset;
     int lookTouchId = NO_TOUCH;
-    bool mouseDragging;
+    float mouseSens;
+    bool useLockedMouse;
     readonly List<RaycastResult> uiHits = new List<RaycastResult>();
 
     void Awake()
     {
         stats = GameConfig.Instance.player;
         Yaw = transform.eulerAngles.y;
+        mouseSens = PlayerPrefs.GetFloat(SENS_PREF_KEY, stats.mouseSensitivity);
+        useLockedMouse = !Application.isMobilePlatform;
     }
+
+    void OnDisable() => SetCursorLocked(false);
 
     void Start()
     {
@@ -63,9 +69,12 @@ public class PlayerLook : MonoBehaviour
         if (PauseMenu.IsPaused || Time.timeScale == 0f)
         {
             lookTouchId = NO_TOUCH;
-            mouseDragging = false;
+            SetCursorLocked(false);
             return;
         }
+
+        SetCursorLocked(useLockedMouse);
+        AdjustSensitivityKeys();
 
         Vector2 d = ReadLookDegrees();
         Yaw += d.x;
@@ -84,13 +93,14 @@ public class PlayerLook : MonoBehaviour
                                ~0, QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(transform))
             dist = Mathf.Max(hit.distance - stats.cameraCollisionRadius, stats.cameraMinDistance);
 
-        Cam.transform.SetPositionAndRotation(pivot + wanted.normalized * dist, rot);
+        Vector3 camPos = pivot + wanted.normalized * dist;
+        Cam.transform.SetPositionAndRotation(camPos + rot * CameraShake.Offset, rot * CameraShake.Roll);
     }
 
     Vector2 ReadLookDegrees()
     {
         Vector2 total = Vector2.zero;
-        total += ReadMouseDrag() * stats.touchSensitivity;
+        total += ReadMouseDelta() * mouseSens;
 
         foreach (Gamepad gp in Gamepad.all)
             total += gp.rightStick.ReadValue() * stats.gamepadLookSpeed * Time.deltaTime;
@@ -99,17 +109,31 @@ public class PlayerLook : MonoBehaviour
         return total;
     }
 
-    Vector2 ReadMouseDrag()
+    Vector2 ReadMouseDelta()
     {
         Mouse mouse = Mouse.current;
-        if (mouse == null) return Vector2.zero;
-        if (mouse.leftButton.wasPressedThisFrame)
-        {
-            Vector2 pos = mouse.position.ReadValue();
-            mouseDragging = pos.x > Screen.width * 0.5f && !PointerOverUi(pos);
-        }
-        if (!mouse.leftButton.isPressed) mouseDragging = false;
-        return mouseDragging ? mouse.delta.ReadValue() : Vector2.zero;
+        if (!useLockedMouse || mouse == null || Cursor.lockState != CursorLockMode.Locked) return Vector2.zero;
+        return mouse.delta.ReadValue();
+    }
+
+    void AdjustSensitivityKeys()
+    {
+        Keyboard kb = Keyboard.current;
+        if (kb == null) return;
+        float factor = 1f;
+        if (kb.rightBracketKey.wasPressedThisFrame) factor = stats.mouseSensitivityStep;
+        if (kb.leftBracketKey.wasPressedThisFrame) factor = 1f / stats.mouseSensitivityStep;
+        if (factor == 1f) return;
+        mouseSens = Mathf.Clamp(mouseSens * factor, stats.mouseSensitivityMin, stats.mouseSensitivityMax);
+        PlayerPrefs.SetFloat(SENS_PREF_KEY, mouseSens);
+    }
+
+    static void SetCursorLocked(bool locked)
+    {
+        CursorLockMode mode = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        if (Cursor.lockState == mode) return;
+        Cursor.lockState = mode;
+        Cursor.visible = !locked;
     }
 
     Vector2 ReadTouchLook()

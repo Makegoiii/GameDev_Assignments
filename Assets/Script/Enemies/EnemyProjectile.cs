@@ -21,6 +21,7 @@ public class EnemyProjectile : MonoBehaviour
 
         Health h = c.GetComponentInParent<Health>();
         if (h != null) h.TakeDamage(damage);
+        else Fx.Burst(FxEvent.Impact, transform.position);
         Destroy(gameObject);
     }
 }

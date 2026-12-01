@@ -86,10 +86,12 @@ public class Shooter : MonoBehaviour
         if (RaycastIgnoringSelf(origin, dir, out RaycastHit hit))
         {
             end = hit.point;
-            DamageTarget(hit.collider);
+            if (!DamageTarget(hit.collider, hit.point)) Fx.Burst(FxEvent.Impact, hit.point);
         }
 
-        ShowTracer(transform.position + transform.rotation * MUZZLE_OFFSET, end);
+        Vector3 muzzle = transform.position + transform.rotation * MUZZLE_OFFSET;
+        ShowTracer(muzzle, end);
+        Fx.Burst(FxEvent.Muzzle, muzzle);
         Sfx.Play(SoundEvent.Shoot);
         sprayHeat = Mathf.Min(sprayHeat + stats.spreadPerShot, stats.spreadMax);
         look.AddRecoil(stats.recoilKick, Random.Range(-stats.recoilSide, stats.recoilSide));
@@ -115,12 +117,15 @@ public class Shooter : MonoBehaviour
         return bestDist < float.MaxValue;
     }
 
-    void DamageTarget(Collider c)
+    bool DamageTarget(Collider c, Vector3 point)
     {
         EnemyHealth enemy = c.GetComponentInParent<EnemyHealth>();
-        if (enemy != null) { enemy.TakeDamage(stats.bulletDamage); return; }
+        if (enemy != null) { enemy.TakeDamage(stats.bulletDamage, point); return true; }
         Boss boss = c.GetComponentInParent<Boss>();
-        if (boss != null) boss.TakeDamage(stats.bulletDamage);
+        if (boss == null) return false;
+        boss.TakeDamage(stats.bulletDamage);
+        Fx.EnemyHit(point);
+        return true;
     }
 
     Vector3 AimAssist(Vector3 origin, Vector3 forward)

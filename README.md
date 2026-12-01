@@ -1,7 +1,7 @@
 
 
 A 3D mobile platformer (Android / iOS, landscape) made in Unity for
-Game Development Fundamentals, Narxoz University. Weeks 9–13 project (RK2). Assignment 12: full sound pass (see "Sound").
+Game Development Fundamentals, Narxoz University. Weeks 9–13 project (RK2). Assignment 12: full sound pass (see "Sound"). Assignment 13: juice pass (see "Juice").
 
 **Author:** Magzhan Kydyrbai (solo until week 14)
 
@@ -22,13 +22,13 @@ Full design: [`Docs/GDD.md`](Docs/GDD.md) (PDF: `Docs/GDD.pdf`).
 | Phone | Editor / PC | Action |
 |---|---|---|
 | Joystick, bottom-left | WASD / arrows | Walk forward/back, strafe left/right |
-| Drag on the right half of the screen | Drag with the left mouse button on the right half | Look / aim |
-| FIRE, bottom-right (hold = spray) | FIRE button, X or right mouse button (hold) | Shoot (hitscan from the crosshair) |
+| Drag on the right half of the screen | Move the mouse (cursor locked, CS style); `[` / `]` = sensitivity | Look / aim |
+| FIRE, bottom-right (hold = spray) | Left or right mouse button, X (hold) | Shoot (hitscan from the crosshair) |
 | Tap the ammo counter | R | Reload (30 rounds, 2 s, auto when empty) |
 | JUMP | Space | Jump |
 | II, top-right | Esc | Pause |
 
-The cursor is never locked, so the on-screen joystick and buttons always work with the mouse too.
+On PC the cursor is locked while playing; Esc pauses and frees it for the menu buttons.
 Gamepad: left stick move, right stick look, West / right trigger fire.
 Shooting feels like CS: first bullet is accurate when standing, spread grows when running / jumping /
 spraying (crosshair opens), recoil lifts the view, spray recovers when you stop. Phone only: 4° aim assist.
@@ -103,6 +103,17 @@ Older hand-made scenes (Level1, Level2, Level3_Enemies, boss Level3) stay in the
 
 Script map and video plan: [`Docs/SOUND.md`](Docs/SOUND.md).
 Setup after cloning: **Tools → Assignment 12 → Build Sound Pass** (mixer, SoundLibrary, routing, sliders).
+
+## Juice (Assignment 13)
+- **Particles on 11 events** (hit, enemy death, coin pickup, landing dust, jump dust, win, hurt, heal,
+  muzzle, impact, explosion) — one pooled particle system per event, numbers in `Assets/Data/FxSettings.asset`.
+- **Shader Graph** `Assets/Juice/Shaders/HitFlashLit.shadergraph`: white hit flash on all enemies (`_FlashAmount`).
+- **URP Volume** `PostFX Volume`: bloom, color adjustments, vignette (`Assets/Juice/GamePostFX.asset`).
+- **Screen shake** on strong hits and **hit stop** 0.05–0.09 s; `Time.timeScale` always returns to 1.
+- **FPS label** at the top; tap it (or press **F**) to turn all effects off/on for the before/after video.
+
+Details, script map and video plan: [`Docs/JUICE.md`](Docs/JUICE.md).
+Setup after cloning: **Tools → Assignment 13 → Build Juice Pass**. Check: **Tools → Assignment 13 → Smoke Test**.
 
 ## Sound sources and licenses
 | File | Used for | Source | License |
