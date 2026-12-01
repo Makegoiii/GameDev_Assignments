@@ -81,3 +81,22 @@ Format: date — what I asked the agent — what it got wrong — what I changed
 2026-11-25  Removed waves: each level now has 3 enemies (one Patroller, Shooter, Rusher) from the start, HUD shows
             "Enemies: N". Maps regenerated with make_maps.py for the new positions.
 
+
+2026-12-01  Asked Claude Code for the A13 juice pass: particles on 5+ events, one Shader Graph, URP Volume, shake + hit stop.
+            One FxManager + static Fx (like Sfx), all numbers in FxSettings.asset. 11 events, one particle system per event
+            reused with Emit(), not Instantiate per hit. Enemies used to blink invisible on hit -> now HitFlashLit Shader Graph.
+2026-12-01  Hit flash goes through a MaterialPropertyBlock (_FlashAmount), not a new material per hit. Telegraph already
+            uses a block for _BaseColor; both call GetPropertyBlock first, so the red wind-up and the flash don't erase each other.
+2026-12-01  Hit stop: first idea was timeScale 0. Problem: PlayerLook drops the look-finger when timeScale == 0, so the
+            drag would stop after every hit. Now timeScale 0.05, max 0.15 s, 0.25 s cooldown (spray must not feel slow).
+            Time goes back to 1 on timeout, scene load and OnDisable; the pause menu has priority. Unit tests for HitStopTimer.
+2026-12-01  Shake only moves the camera position + roll, never pitch/yaw: the crosshair ray uses camera forward,
+            so shake must not change where bullets go.
+2026-12-01  Agent's first spam test checked a time in the past and failed; the timer was fine -> rewrote the test.
+            First flash screenshot showed no flash: batch mode's first frames are slow and the 0.12 s flash was already over.
+            Now the first frame after a hit is always drawn fully white.
+2026-12-01  Bloom threshold 1.0, quarter resolution: only the HDR hit flash glows, sand and UI don't. Vignette 0.25 only.
+            FPS label at the top; tap it (or F) = FX off/on for the before/after video. targetFrameRate 60 on phones.
+2026-12-02  Mouse look felt slow and not like CS: on PC it was the phone drag (hold left mouse on the right half) with
+            touchSensitivity. Now on PC the cursor is locked and any mouse move turns the camera (mouseSensitivity 0.25),
+            left click now shoots too (only while locked). [ / ] change sensitivity, saved in PlayerPrefs. Esc/pause frees the cursor. Phone unchanged.

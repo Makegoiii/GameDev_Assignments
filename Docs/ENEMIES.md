@@ -1,11 +1,9 @@
-# Assignment 10 — Three Enemy Types
 
 Level: `Assets/Scenes/Level3_Enemies.unity` (build index 3, between Level2 and the boss).
 Goal: beat all 3 enemies -> the green Exit appears -> boss level.
 Rebuild the level any time: **Tools > Assignment 10 > Build Enemy Level**.
 Quick check: **Tools > Assignment 10 > Smoke Test** (plays the level, logs states, PASS/FAIL in Console).
 
-## Script map
 
 ```
                     Movement (player)          Health (player HP)
@@ -29,7 +27,6 @@ Quick check: **Tools > Assignment 10 > Smoke Test** (plays the level, logs state
         +------ NavMeshAgent on NavMeshSurface (baked)
 ```
 
-## State rules
 
 | Enemy | From -> To | Rule |
 |---|---|---|
@@ -44,7 +41,6 @@ Quick check: **Tools > Assignment 10 > Smoke Test** (plays the level, logs state
 | | WindUp -> Charge | after 0.7 s, direction is locked (sidestep it!) |
 | | Charge -> Stunned | hit a wall or 11 m travelled; 1.6 s, takes x2 damage |
 
-## Tuning (all are [SerializeField], change them in the Inspector)
 
 | Enemy | Field | Value |
 |---|---|---|
@@ -56,7 +52,6 @@ Quick check: **Tools > Assignment 10 > Smoke Test** (plays the level, logs state
 | All | EnemySight viewDistance / viewAngle | 12 / 110° |
 | All | EnemyHealth maxHp | Patroller 3, Shooter 2, Charger 4 |
 
-## Playtest (fill in after testing on the phone)
 
 | Tester | Tries | Notes |
 |---|---|---|
