@@ -10,6 +10,18 @@ public class PauseMenu : MonoBehaviour
 
     public static bool IsPaused { get; private set; }
 
+    // Frozen by another screen (DeathScreen): same as paused, but without the pause panel,
+    // and Esc / the II button cannot unpause it.
+    static bool isFrozen;
+
+    public static void Freeze(bool frozen)
+    {
+        isFrozen = frozen;
+        IsPaused = frozen;
+        Time.timeScale = frozen ? 0f : 1f;
+        if (AudioManager.Instance != null) AudioManager.Instance.SetPaused(frozen);
+    }
+
     void Start()
     {
         SetPaused(false);
@@ -17,11 +29,15 @@ public class PauseMenu : MonoBehaviour
 
     void Update()
     {
+        if (isFrozen) return;
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
             SetPaused(!IsPaused);
     }
 
-    public void Pause()   => SetPaused(true);
+    public void Pause()
+    {
+        if (!isFrozen) SetPaused(true);
+    }
     public void Resume()  => SetPaused(false);
 
     public void Restart()
@@ -52,6 +68,7 @@ public class PauseMenu : MonoBehaviour
 
     void OnDestroy()
     {
+        isFrozen = false;
         IsPaused = false;
         Time.timeScale = 1f;
     }
