@@ -49,3 +49,9 @@ crashlytics-build.properties
 *.zip
 # old copy of the project from week 3
 /assigment/
+
+# ---- release (A14-15): never commit signing keys or their passwords ----
+*.keystore
+*.jks
+keystore*.txt
+*.keystore.properties

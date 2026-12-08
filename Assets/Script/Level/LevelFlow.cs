@@ -41,6 +41,15 @@ public static class LevelFlow
         SceneManager.LoadScene(scene);
     }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    // Store screenshots only: opens a level even if it is still locked in the save.
+    public static void ForceLevel(int levelNumber)
+    {
+        CurrentLevel = levelNumber;
+        LoadScene(GameConfig.Instance.levelScene);
+    }
+#endif
+
 #if UNITY_EDITOR
     public static void SetCurrentForEditor(int levelNumber) => CurrentLevel = levelNumber;
 #endif
