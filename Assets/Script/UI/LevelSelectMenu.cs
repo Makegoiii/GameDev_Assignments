@@ -27,12 +27,14 @@ public class LevelSelectMenu : MonoBehaviour
     void OnEnable()
     {
         SaveSystem.Changed += Refresh;
+        Loc.Changed += Refresh;
         Refresh();
     }
 
     void OnDisable()
     {
         SaveSystem.Changed -= Refresh;
+        Loc.Changed -= Refresh;
     }
 
     public void Refresh()
@@ -55,12 +57,12 @@ public class LevelSelectMenu : MonoBehaviour
             TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
             if (label == null) continue;
             label.text = isUnlocked
-                ? string.Format(unlockedFormat, level.levelNumber, level.title, save.BestFor(level.levelNumber))
-                : string.Format(lockedFormat, level.levelNumber);
+                ? Loc.Format("lbl_level_unlocked", unlockedFormat, level.levelNumber, LevelRunner.LevelTitle(level), save.BestFor(level.levelNumber))
+                : Loc.Format("lbl_level_locked", lockedFormat, level.levelNumber);
             label.color = isUnlocked ? unlockedTextColor : lockedTextColor;
         }
 
         if (totalBestText != null)
-            totalBestText.text = string.Format(totalBestFormat, save.bestScore);
+            totalBestText.text = Loc.Format("lbl_best_score", totalBestFormat, save.bestScore);
     }
 }

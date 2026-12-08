@@ -1,10 +1,13 @@
-using UnityEngine;
+using System.Collections;
 using TMPro;
-using UnityEngine.SceneManagement;
+using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class Movement : MonoBehaviour
 {
+    const float MOVING_SPEED_PART = 0.3f;
+
     public Transform feet;
     public float groundRadius = 0.2f;
     public LayerMask groundMask;
@@ -15,50 +18,96 @@ public class Movement : MonoBehaviour
     public TextMeshProUGUI coinText;
     public TextMeshProUGUI winPanel;
     public TextMeshProUGUI timerText;
-
     public float messageTime = 2f;
-    const float MOVING_SPEED_PART = 0.3f;
-    private Coroutine messageRoutine;
-    private Rigidbody rb;
-    private int coinsCollected = 0;
-    private int totalCoins;
-    private bool grounded = false;
-    private float fallSpeed;
-    private float timeLeft;
-    private bool gameOver = false;
 
-    private Vector2 move;
-    private Shooter shooter;
-    private PlayerLook look;
-    private PlayerStats stats;
+    Rigidbody rb;
+    Shooter shooter;
+    PlayerLook look;
+    PlayerStats stats;
+    Coroutine messageRoutine;
+    Vector2 move;
+    int totalCoins;
+    bool grounded;
+    bool gameOver;
+    float fallSpeed;
 
-    public int CoinsCollected => coinsCollected;
-    public float TimeLeft => timeLeft;
+    public int CoinsCollected { get; private set; }
+    public float TimeLeft { get; private set; }
 
     void Awake()
     {
         rb = GetComponent<Rigidbody>();
+        rb.interpolation = RigidbodyInterpolation.Interpolate;
         shooter = GetComponent<Shooter>();
-        stats = GameConfig.Instance.player;
         look = GetComponent<PlayerLook>();
         if (look == null) look = gameObject.AddComponent<PlayerLook>();
-        rb.interpolation = RigidbodyInterpolation.Interpolate;
+        stats = GameConfig.Instance.player;
     }
 
     void Start()
     {
         totalCoins = GameObject.FindGameObjectsWithTag("Coin").Length;
-        Debug.Log("Coins in this level: " + totalCoins);
-
-        LevelRunner runner = LevelRunner.Active;
-        timeLeft = runner != null && runner.Level != null
-            ? runner.Level.timeLimit
-            : GameConfig.Instance.fallbackTimeLimit;
+        LevelData level = LevelRunner.Active != null ? LevelRunner.Active.Level : null;
+        TimeLeft = level != null ? level.timeLimit : GameConfig.Instance.fallbackTimeLimit;
         winPanel.text = "";
         ShowCoins();
     }
 
+    // PlayerInput sends these messages. Move and fire are read directly in Update.
     public void OnMove(InputValue value) { }
+    public void OnFire() { }
+
+    public void OnJump()
+    {
+        if (gameOver || PauseMenu.IsPaused || !grounded || rb.linearVelocity.y > 0.1f) return;
+
+        rb.linearVelocity = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
+        rb.AddForce(Vector3.up * stats.jumpImpulse, ForceMode.Impulse);
+        Sfx.Play(SoundEvent.Jump);
+        Fx.Burst(FxEvent.JumpDust, feet.position);
+    }
+
+    void Update()
+    {
+        if (gameOver || PauseMenu.IsPaused) return;
+
+        move = ReadMove();
+        bool wasGrounded = grounded;
+        grounded = Physics.CheckSphere(feet.position, groundRadius, groundMask);
+        TrackLanding(wasGrounded);
+
+        float speed = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude;
+        anim.SetFloat("Speed", speed);
+        anim.SetBool("Grounded", grounded);
+
+        TickTimer();
+
+        if (shooter != null)
+        {
+            shooter.SetMotion(speed > stats.moveSpeed * MOVING_SPEED_PART, grounded);
+            if (IsFireHeld()) shooter.TryShoot();
+        }
+
+        if (transform.position.y < stats.fallKillY)
+        {
+            Sfx.Play(SoundEvent.Lose);
+            Restart();
+        }
+    }
+
+    void FixedUpdate()
+    {
+        if (gameOver) return;
+
+        Quaternion body = Quaternion.Euler(0f, look.Yaw, 0f);
+        rb.MoveRotation(body);
+
+        float forwardSpeed = move.y >= 0f ? stats.moveSpeed : stats.moveSpeed * stats.backwardSpeedFactor;
+        Vector3 target = body * new Vector3(move.x * stats.moveSpeed * stats.strafeSpeedFactor, 0f, move.y * forwardSpeed);
+        Vector3 current = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
+        Vector3 horizontal = Vector3.Lerp(current, target, grounded ? 1f : stats.airControl);
+        rb.linearVelocity = new Vector3(horizontal.x, rb.linearVelocity.y, horizontal.z);
+    }
 
     static Vector2 ReadMove()
     {
@@ -79,70 +128,27 @@ public class Movement : MonoBehaviour
         return Vector2.ClampMagnitude(m, 1f);
     }
 
-    public void OnJump()
+    static bool IsFireHeld()
     {
-        if (gameOver || PauseMenu.IsPaused) return;
-
-        if (grounded && rb.linearVelocity.y <= 0.1f)
-        {
-            Vector3 v = rb.linearVelocity;
-            v.y = 0f;
-            rb.linearVelocity = v;
-            rb.AddForce(Vector3.up * stats.jumpImpulse, ForceMode.Impulse);
-            Sfx.Play(SoundEvent.Jump);
-            Fx.Burst(FxEvent.JumpDust, feet.position);
-        }
-    }
-
-    public void OnFire() { }
-
-    void Update()
-    {
-        if (gameOver || PauseMenu.IsPaused) return;
-
-        move = ReadMove();
-        bool wasGrounded = grounded;
-        grounded = Physics.CheckSphere(feet.position, groundRadius, groundMask);
-        TrackLanding(wasGrounded);
-
-        Vector3 flat = rb.linearVelocity;
-        flat.y = 0f;
-        anim.SetFloat("Speed", flat.magnitude);
-        anim.SetBool("Grounded", grounded);
-
-        timeLeft -= Time.deltaTime;
-        if (timeLeft <= 0)
-        {
-            timeLeft = 0;
-            EndGame("Время вышло!");
-            Sfx.Play(SoundEvent.Lose);
-            Invoke(nameof(Restart), stats.gameOverDelay);
-        }
-        timerText.text = "Время: " + Mathf.CeilToInt(timeLeft);
-
-        bool fireHeld = false;
         foreach (Gamepad gp in Gamepad.all)
-            if (gp.buttonWest.isPressed || gp.rightTrigger.isPressed) { fireHeld = true; break; }
-
-        if (Keyboard.current != null && Keyboard.current.xKey.isPressed)
-            fireHeld = true;
+            if (gp.buttonWest.isPressed || gp.rightTrigger.isPressed) return true;
+        if (Keyboard.current != null && Keyboard.current.xKey.isPressed) return true;
 
         Mouse mouse = Mouse.current;
+        if (mouse == null) return false;
         bool cursorLocked = Cursor.lockState == CursorLockMode.Locked;
-        if (mouse != null && (mouse.rightButton.isPressed || (cursorLocked && mouse.leftButton.isPressed)))
-            fireHeld = true;
+        return mouse.rightButton.isPressed || (cursorLocked && mouse.leftButton.isPressed);
+    }
 
-        if (shooter != null)
-        {
-            shooter.SetMotion(flat.magnitude > stats.moveSpeed * MOVING_SPEED_PART, grounded);
-            if (fireHeld) shooter.TryShoot();
-        }
+    void TickTimer()
+    {
+        TimeLeft = Mathf.Max(0f, TimeLeft - Time.deltaTime);
+        timerText.text = Loc.Format("lbl_time", "Time: {0}", Mathf.CeilToInt(TimeLeft));
+        if (TimeLeft > 0f) return;
 
-        if (transform.position.y < stats.fallKillY)
-        {
-            Sfx.Play(SoundEvent.Lose);
-            Restart();
-        }
+        EndGame(Loc.Get("msg_time_up", "Time's up!"));
+        Sfx.Play(SoundEvent.Lose);
+        Invoke(nameof(Restart), stats.gameOverDelay);
     }
 
     void TrackLanding(bool wasGrounded)
@@ -156,67 +162,40 @@ public class Movement : MonoBehaviour
         fallSpeed = 0f;
     }
 
-    void FixedUpdate()
-    {
-        if (gameOver) return;
-
-        Quaternion body = Quaternion.Euler(0f, look.Yaw, 0f);
-        rb.MoveRotation(body);
-
-        Vector2 input = Vector2.ClampMagnitude(move, 1f);
-        float forwardSpeed = input.y >= 0f ? stats.moveSpeed : stats.moveSpeed * stats.backwardSpeedFactor;
-        Vector3 target = body * new Vector3(input.x * stats.moveSpeed * stats.strafeSpeedFactor, 0f, input.y * forwardSpeed);
-        Vector3 current = new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z);
-        Vector3 horizontal = Vector3.Lerp(current, target, grounded ? 1f : stats.airControl);
-
-        rb.linearVelocity = new Vector3(horizontal.x, rb.linearVelocity.y, horizontal.z);
-    }
-
     void OnTriggerEnter(Collider other)
     {
         if (gameOver) return;
+        if (other.CompareTag("Coin")) CollectCoin(other.gameObject);
+        else if (other.CompareTag("Exit")) TryExit();
+    }
 
-        if (other.CompareTag("Coin"))
-        {
-            Fx.Burst(FxEvent.Pickup, other.transform.position);
-            Destroy(other.gameObject);
-            coinsCollected++;
-            ShowCoins();
-            Sfx.Play(SoundEvent.Pickup);
+    void CollectCoin(GameObject coin)
+    {
+        Fx.Burst(FxEvent.Pickup, coin.transform.position);
+        Destroy(coin);
+        CoinsCollected++;
+        ShowCoins();
+        Sfx.Play(SoundEvent.Pickup);
 
-            if (coinsCollected >= totalCoins && gateAnimator != null)
-                gateAnimator.SetBool("Open", true);
-        }
+        if (CoinsCollected >= totalCoins && gateAnimator != null)
+            gateAnimator.SetBool("Open", true);
+    }
 
-        if (other.CompareTag("Exit"))
-        {
-            if (coinsCollected >= totalCoins)
-            {
-                if (LevelRunner.Active != null) LevelRunner.Active.OnExitReached();
-                else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
-            }
-            else
-            {
-                ShowMessage("Сначала соберите все монеты!");
-            }
-        }
+    void TryExit()
+    {
+        if (CoinsCollected < totalCoins) { ShowMessage(Loc.Get("msg_collect_coins_first", "Collect all the coins first!")); return; }
+
+        if (LevelRunner.Active != null) LevelRunner.Active.OnExitReached();
+        else SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
     }
 
     void OnCollisionEnter(Collision other)
     {
-        if (other.gameObject.CompareTag("Enemy"))
-            GameOver();
-    }
+        if (gameOver || !other.gameObject.CompareTag("Enemy")) return;
 
-    void GameOver()
-    {
-        if (gameOver) return;
-
-        gameOver = true;
-        winPanel.text = "Game Over!";
+        EndGame(Loc.Get("msg_game_over", "Game Over!"));
         Sfx.Play(SoundEvent.PlayerDeath);
         Sfx.Play(SoundEvent.Lose);
-        StopPlayer();
         Invoke(nameof(Restart), stats.gameOverDelay);
     }
 
@@ -224,25 +203,14 @@ public class Movement : MonoBehaviour
     {
         gameOver = true;
         winPanel.text = message;
-        StopPlayer();
-    }
-
-    void StopPlayer()
-    {
         rb.linearVelocity = Vector3.zero;
         anim.SetFloat("Speed", 0f);
         anim.SetBool("Grounded", true);
     }
 
-    void Restart()
-    {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
+    void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-    void ShowCoins()
-    {
-        coinText.text = "Монеты: " + coinsCollected + " / " + totalCoins;
-    }
+    void ShowCoins() => coinText.text = Loc.Format("lbl_coins", "Coins: {0} / {1}", CoinsCollected, totalCoins);
 
     public void ShowMessage(string message)
     {
@@ -257,19 +225,14 @@ public class Movement : MonoBehaviour
         EndGame(message);
     }
 
-    System.Collections.IEnumerator MessageRoutine(string message)
+    IEnumerator MessageRoutine(string message)
     {
         winPanel.text = message;
         yield return new WaitForSeconds(messageTime);
-
-        if (!gameOver)
-            winPanel.text = "";
+        if (!gameOver) winPanel.text = "";
     }
 
-    public void GoToMenu()
-    {
-        LevelFlow.ToMenu();
-    }
+    public void GoToMenu() => LevelFlow.ToMenu();
 
     void OnDrawGizmosSelected()
     {

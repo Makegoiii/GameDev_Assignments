@@ -12,7 +12,7 @@ public class WinScreen : MonoBehaviour
         SaveSystem.Save();
         Sfx.Play(SoundEvent.Win);
         if (bestScoreText != null)
-            bestScoreText.text = string.Format(bestScoreFormat, SaveSystem.Data.bestScore);
+            bestScoreText.text = Loc.Format("lbl_best_score", bestScoreFormat, SaveSystem.Data.bestScore);
     }
 
     public void ToMenu() => LevelFlow.ToMenu();

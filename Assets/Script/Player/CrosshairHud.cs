@@ -103,7 +103,7 @@ public class CrosshairHud : MonoBehaviour
         if (ammoKey != shownAmmo)
         {
             shownAmmo = ammoKey;
-            ammoText.text = shooter.IsReloading ? "RELOADING..." : shooter.Ammo + " / " + shooter.MagazineSize;
+            ammoText.text = shooter.IsReloading ? Loc.Get("lbl_reloading", "RELOADING...") : shooter.Ammo + " / " + shooter.MagazineSize;
         }
 
         Color c = flash.color;

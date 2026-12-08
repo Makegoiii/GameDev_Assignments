@@ -1,0 +1,212 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b11a58205ec3474ca216360e9fa74a8, type: 3}
+  m_Name: UI Shared Data
+  m_EditorClassIdentifier: Unity.Localization::UnityEngine.Localization.Tables.SharedTableData
+  m_TableCollectionName: UI
+  m_TableCollectionNameGuidString: bb23effaf6fde4c47a15ae4767869dbb
+  m_Entries:
+  - m_Id: 846192640
+    m_Key: btn_play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969856
+    m_Key: btn_settings
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969857
+    m_Key: btn_levels
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969858
+    m_Key: btn_quit
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969859
+    m_Key: btn_back
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969860
+    m_Key: btn_how_to_play
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969861
+    m_Key: lbl_music
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969862
+    m_Key: lbl_sfx
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969863
+    m_Key: lbl_music_volume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969864
+    m_Key: btn_reset_progress
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969865
+    m_Key: btn_reset_yes
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969866
+    m_Key: btn_no
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969867
+    m_Key: lbl_select_level
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969868
+    m_Key: msg_reset_confirm
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969869
+    m_Key: lbl_name_placeholder
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969870
+    m_Key: lbl_language
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969871
+    m_Key: btn_privacy_policy
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969872
+    m_Key: btn_privacy_options
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969873
+    m_Key: lbl_level_unlocked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969874
+    m_Key: lbl_level_locked
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969875
+    m_Key: lbl_best_score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969876
+    m_Key: level_title_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969877
+    m_Key: level_title_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969878
+    m_Key: level_title_3
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969879
+    m_Key: btn_resume
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969880
+    m_Key: btn_restart
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969881
+    m_Key: btn_menu
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969882
+    m_Key: btn_fire
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969883
+    m_Key: btn_jump
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969884
+    m_Key: lbl_paused
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969885
+    m_Key: msg_level_title
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969886
+    m_Key: lbl_enemies
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969887
+    m_Key: msg_exit_open
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969888
+    m_Key: msg_level_done_score
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969889
+    m_Key: msg_new_best
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969890
+    m_Key: lbl_time
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969891
+    m_Key: msg_time_up
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969892
+    m_Key: msg_collect_coins_first
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969893
+    m_Key: msg_game_over
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969894
+    m_Key: lbl_coins
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969895
+    m_Key: lbl_reloading
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969896
+    m_Key: msg_you_died
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969897
+    m_Key: btn_extra_life
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969898
+    m_Key: btn_play_again
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969899
+    m_Key: msg_you_win
+    m_Metadata:
+      m_Items: []
+  - m_Id: 862969900
+    m_Key: msg_all_levels_done
+    m_Metadata:
+      m_Items: []
+  m_Metadata:
+    m_Items: []
+  m_KeyGenerator:
+    rid: 9220675133387309056
+  references:
+    version: 2
+    RefIds:
+    - rid: 9220675133387309056
+      type: {class: DistributedUIDGenerator, ns: UnityEngine.Localization.Tables, asm: Unity.Localization}
+      data:
+        m_CustomEpoch: 1796754229545
