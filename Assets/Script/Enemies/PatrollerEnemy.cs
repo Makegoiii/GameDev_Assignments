@@ -68,9 +68,7 @@ public class PatrollerEnemy : MonoBehaviour
         if (next == State.Chase) agent.speed = stats.attackMoveSpeed;
         if (next == State.Search) { agent.speed = stats.moveSpeed; agent.SetDestination(lastSeenPos); }
 
-        if (telegraph == null) return;
-        if (next == State.WindUp) telegraph.StartWarning();
-        else telegraph.Clear();
+        if (telegraph != null) telegraph.SetWarning(next == State.WindUp);
     }
 
     void UpdatePatrol()

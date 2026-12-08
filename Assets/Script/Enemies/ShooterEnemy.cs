@@ -50,9 +50,7 @@ public class ShooterEnemy : MonoBehaviour
     {
         state = next;
         stateTimer = 0f;
-        if (telegraph == null) return;
-        if (next == State.Aim) telegraph.StartWarning();
-        else telegraph.Clear();
+        if (telegraph != null) telegraph.SetWarning(next == State.Aim);
     }
 
     void UpdateGuard()

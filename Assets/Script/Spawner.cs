@@ -4,22 +4,22 @@ public class Spawner : MonoBehaviour
 {
     public Hazard[] prefabs;
 
-    HazardRainSettings Rain => GameConfig.Instance.legacyRain;
-
     void Start()
     {
-        InvokeRepeating(nameof(Spawn), Rain.startDelay, Rain.interval);
+        HazardRainSettings rain = GameConfig.Instance.legacyRain;
+        InvokeRepeating(nameof(Spawn), rain.startDelay, rain.interval);
     }
 
-    void Spawn()
+    void Spawn() => SpawnRandom(prefabs, transform.position, GameConfig.Instance.legacyRain);
+
+    // Shared with SpawnerRamp: one random hazard above a random point around the center.
+    public static void SpawnRandom(Hazard[] prefabs, Vector3 center, HazardRainSettings rain)
     {
         Hazard pick = prefabs[Random.Range(0, prefabs.Length)];
-
         Vector3 pos = new Vector3(
-            transform.position.x + Random.Range(-Rain.rangeX, Rain.rangeX),
-            Rain.height,
-            transform.position.z + Random.Range(-Rain.rangeZ, Rain.rangeZ));
-
+            center.x + Random.Range(-rain.rangeX, rain.rangeX),
+            rain.height,
+            center.z + Random.Range(-rain.rangeZ, rain.rangeZ));
         Instantiate(pick, pos, Quaternion.identity);
     }
 }

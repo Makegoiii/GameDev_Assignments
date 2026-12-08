@@ -33,20 +33,11 @@ public class EnemySight : MonoBehaviour
         return d.magnitude;
     }
 
-    public bool CanSeePlayer()
-    {
-        bool seen = player != null
-                    && DistanceToPlayer() <= ViewDistance
-                    && InViewCone()
-                    && HasLineOfSight();
-        return seen;
-    }
+    // Sees = in range + inside the view cone + no wall in between.
+    public bool CanSeePlayer() => player != null && InViewCone() && CanTrackPlayer();
 
-    public bool CanTrackPlayer()
-    {
-        bool seen = player != null && DistanceToPlayer() <= ViewDistance && HasLineOfSight();
-        return seen;
-    }
+    // Tracks = already knows about the player, so the view cone is ignored.
+    public bool CanTrackPlayer() => player != null && DistanceToPlayer() <= ViewDistance && HasLineOfSight();
 
     bool InViewCone()
     {

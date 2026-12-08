@@ -1,6 +1,5 @@
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.SceneManagement;
 
 public class GameHUD : MonoBehaviour
 {
@@ -10,10 +9,7 @@ public class GameHUD : MonoBehaviour
 
     Health health;
 
-    void Start()
-    {
-        health = FindAnyObjectByType<Health>();
-    }
+    void Start() => health = FindAnyObjectByType<Health>();
 
     void Update()
     {
@@ -21,15 +17,10 @@ public class GameHUD : MonoBehaviour
 
         for (int i = 0; i < hearts.Length; i++)
         {
-            bool exists = i < health.MaxHp;
-            hearts[i].gameObject.SetActive(exists);
-            if (exists)
-                hearts[i].color = i < health.Hp ? fullColor : emptyColor;
+            hearts[i].gameObject.SetActive(i < health.MaxHp);
+            hearts[i].color = i < health.Hp ? fullColor : emptyColor;
         }
     }
 
-    public void ToMenu()
-    {
-        LevelFlow.ToMenu();
-    }
+    public void ToMenu() => LevelFlow.ToMenu();
 }

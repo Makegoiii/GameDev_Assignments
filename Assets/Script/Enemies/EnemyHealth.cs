@@ -10,10 +10,11 @@ public class EnemyHealth : MonoBehaviour
     public static event Action<EnemyHealth> Died;
 
     int hp;
-    bool dead;
     HitFlash flash;
 
-    public bool IsDead => dead;
+    public bool IsDead { get; private set; }
+
+    Vector3 Center => transform.position + Vector3.up * BODY_CENTER;
 
     void Awake()
     {
@@ -23,13 +24,13 @@ public class EnemyHealth : MonoBehaviour
         if (flash == null) flash = gameObject.AddComponent<HitFlash>();
     }
 
-    void OnTriggerEnter(Collider c) { CheckBullet(c.gameObject); }
-    void OnCollisionEnter(Collision c) { CheckBullet(c.gameObject); }
+    void OnTriggerEnter(Collider c) => CheckBullet(c.gameObject);
+    void OnCollisionEnter(Collision c) => CheckBullet(c.gameObject);
 
     void CheckBullet(GameObject obj)
     {
         Bullet bullet = obj.GetComponent<Bullet>();
-        if (dead || bullet == null) return;
+        if (IsDead || bullet == null) return;
         Vector3 point = obj.transform.position;
         Destroy(obj);
         TakeDamage(bullet.Damage, point);
@@ -39,7 +40,7 @@ public class EnemyHealth : MonoBehaviour
 
     public void TakeDamage(int dmg, Vector3 hitPoint)
     {
-        if (dead) return;
+        if (IsDead) return;
         hp -= dmg;
         if (hp <= 0) { Die(); return; }
         Sfx.PlayAt(SoundEvent.Hit, transform.position);
@@ -47,11 +48,9 @@ public class EnemyHealth : MonoBehaviour
         Fx.EnemyHit(hitPoint);
     }
 
-    Vector3 Center => transform.position + Vector3.up * BODY_CENTER;
-
     void Die()
     {
-        dead = true;
+        IsDead = true;
         Sfx.PlayAt(SoundEvent.EnemyDeath, transform.position);
         Fx.EnemyKilled(Center);
         Died?.Invoke(this);
