@@ -7,6 +7,14 @@ public class BombHazard : Hazard
 
     bool armed;
 
+    protected override void OnEnable()
+    {
+        base.OnEnable();
+        armed = false;   // a reused bomb starts unarmed
+    }
+
+    void OnDisable() => CancelInvoke(nameof(Explode));
+
     protected override void OnCollisionEnter(Collision c)
     {
         if (c.gameObject.CompareTag("Player"))
@@ -15,42 +23,31 @@ public class BombHazard : Hazard
             PlayFx();
             return;
         }
-
-        if (!armed)
-        {
-            armed = true;
-            Invoke(nameof(Explode), Items.bombFuse);
-        }
+        if (armed) return;
+        armed = true;
+        Invoke(nameof(Explode), Items.bombFuse);
     }
 
-    protected override void OnHitPlayer(Health player)
-    {
-        player.TakeDamage(Items.bombHitDamage);
-    }
+    protected override void OnHitPlayer(Health player) => player.TakeDamage(Items.bombHitDamage);
 
     void Explode()
     {
-        if (Items.bombBlastRadius > 0f)
+        Collider[] hits = Items.bombBlastRadius > 0f
+            ? Physics.OverlapSphere(transform.position, Items.bombBlastRadius)
+            : new Collider[0];
+        foreach (Collider col in hits)
         {
-            Collider[] hits = Physics.OverlapSphere(transform.position, Items.bombBlastRadius);
-            foreach (Collider col in hits)
-            {
-                if (!col.CompareTag("Player")) continue;
-                Health h = col.GetComponentInParent<Health>();
-                if (h != null) { h.TakeDamage(Items.bombBlastDamage); break; }
-            }
+            Health h = col.CompareTag("Player") ? col.GetComponentInParent<Health>() : null;
+            if (h != null) { h.TakeDamage(Items.bombBlastDamage); break; }
         }
         PlayFx();
-        Destroy(gameObject);
+        PrefabPool.Despawn(gameObject);
     }
 
     void PlayFx()
     {
         if (explosionPrefab != null)
-        {
-            GameObject fx = Instantiate(explosionPrefab, transform.position, Quaternion.identity);
-            Destroy(fx, explosionFxTime);
-        }
+            PrefabPool.DespawnAfter(PrefabPool.Spawn(explosionPrefab, transform.position, Quaternion.identity), explosionFxTime);
         Sfx.PlayAt(SoundEvent.Explosion, transform.position);
         Fx.Explosion(transform.position);
     }

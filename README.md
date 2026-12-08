@@ -1,7 +1,7 @@
 
 
 A 3D mobile platformer (Android / iOS, landscape) made in Unity for
-Game Development Fundamentals, Narxoz University. Weeks 9–13 project (RK2). Assignment 12: full sound pass (see "Sound"). Assignment 13: juice pass (see "Juice").
+Game Development Fundamentals, Narxoz University. Weeks 9–13 project (RK2). Assignment 12: full sound pass (see "Sound"). Assignment 13: juice pass (see "Juice"). Assignment 14–15: release sprint (see "Release sprint").
 
 **Author:** Magzhan Kydyrbai (solo until week 14)
 
@@ -114,6 +114,18 @@ Setup after cloning: **Tools → Assignment 12 → Build Sound Pass** (mixer, So
 
 Details, script map and video plan: [`Docs/JUICE.md`](Docs/JUICE.md).
 Setup after cloning: **Tools → Assignment 13 → Build Juice Pass**. Check: **Tools → Assignment 13 → Smoke Test**.
+
+## Release sprint (Assignment 14–15)
+- **A · Ads + privacy:** AdMob (Google test units only), UMP consent before any ad, rewarded “+1 life (ad)” on the new
+  death screen (life only after the full ad, once per level), interstitial only after results (≥ 3 min apart),
+  banner only in menus. Settings → Privacy policy / Privacy options. Policy page: `Docs/Release/privacy.html`.
+- **B · Build + performance:** 7 Qaraqshy · `com.makegoiii.qaraqshy` · 1.0.0 · API 26–36 · IL2CPP · ARM64.
+  `PrefabPool` (`UnityEngine.Pool`) for tracers, enemy bullets, falling hazards and explosions.
+- **C · Store + localization:** kk / ru / en with the Localization package, Settings → ҚАЗ / РУС / ENG,
+  font asset with ә ғ қ ң ө ұ ү һ і. Store page draft: `Docs/Release/STORE_LISTING.md`.
+
+Setup after cloning: **Tools → Assignment 14-15 → Build Release Pass**, then **Check Release**.
+Steps you do by hand (keystore, .aab, Profiler, phones, GitHub Pages): [`Docs/Release/RELEASE.md`](Docs/Release/RELEASE.md).
 
 ## Sound sources and licenses
 | File | Used for | Source | License |

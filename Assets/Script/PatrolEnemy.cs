@@ -1,35 +1,30 @@
 using UnityEngine;
 
+// Old moving obstacle: walks between pointA and pointB.
 public class PatrolEnemy : MonoBehaviour
 {
+    const float ARRIVE_DISTANCE = 0.1f;
+
     public Transform pointA;
     public Transform pointB;
-    const float ARRIVE_DISTANCE = 0.1f;
     public bool faceDirection = false;
 
     Transform target;
 
-    void Start()
-    {
-        target = pointB;
-    }
+    void Start() => target = pointB;
 
     void Update()
     {
         if (pointA == null || pointB == null) return;
 
-        transform.position = Vector3.MoveTowards(
-            transform.position, target.position, GameConfig.Instance.items.movingObstacleSpeed * Time.deltaTime);
+        float step = GameConfig.Instance.items.movingObstacleSpeed * Time.deltaTime;
+        transform.position = Vector3.MoveTowards(transform.position, target.position, step);
 
-        if (faceDirection)
-        {
-            Vector3 look = target.position;
-            look.y = transform.position.y;
-            if ((look - transform.position).sqrMagnitude > 0.001f)
-                transform.LookAt(look);
-        }
+        Vector3 look = new Vector3(target.position.x, transform.position.y, target.position.z);
+        if (faceDirection && (look - transform.position).sqrMagnitude > 0.001f)
+            transform.LookAt(look);
 
         if (Vector3.Distance(transform.position, target.position) < ARRIVE_DISTANCE)
-            target = (target == pointA) ? pointB : pointA;
+            target = target == pointA ? pointB : pointA;
     }
 }

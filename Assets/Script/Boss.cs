@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
-using UnityEngine.UI;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class Boss : MonoBehaviour
 {
@@ -17,8 +17,6 @@ public class Boss : MonoBehaviour
     public Transform firePoint;
     public Transform arenaCenter;
     public GameObject fireballPrefab;
-
-    [Header("Баптау")]
 
     int hp;
     bool dead;
@@ -37,14 +35,11 @@ public class Boss : MonoBehaviour
     void Update()
     {
         if (dead || player == null) return;
-
-        Vector3 look = player.position;
-        look.y = transform.position.y;
-        transform.LookAt(look);
+        transform.LookAt(new Vector3(player.position.x, transform.position.y, player.position.z));
     }
 
-    void OnTriggerEnter(Collider c)    { CheckBullet(c.gameObject); }
-    void OnCollisionEnter(Collision c) { CheckBullet(c.gameObject); }
+    void OnTriggerEnter(Collider c) => CheckBullet(c.gameObject);
+    void OnCollisionEnter(Collision c) => CheckBullet(c.gameObject);
 
     void CheckBullet(GameObject obj)
     {
@@ -61,17 +56,12 @@ public class Boss : MonoBehaviour
         UpdateBar();
         Sfx.PlayAt(SoundEvent.Hit, transform.position);
 
-        if (hp <= 0)
-        {
-            dead = true;
-            StopAllCoroutines();
-            foreach (var r in rends) r.enabled = true;
-            Invoke(nameof(Win), Stats.winDelay);
-        }
-        else
-        {
-            StartCoroutine(Flash());
-        }
+        if (hp > 0) { StartCoroutine(Flash()); return; }
+
+        dead = true;
+        StopAllCoroutines();
+        SetVisible(true);
+        Invoke(nameof(Win), Stats.winDelay);
     }
 
     void UpdateBar()
@@ -85,16 +75,18 @@ public class Boss : MonoBehaviour
     {
         for (int i = 0; i < FLASH_COUNT; i++)
         {
-            foreach (var r in rends) r.enabled = !r.enabled;
+            foreach (Renderer r in rends) r.enabled = !r.enabled;
             yield return new WaitForSeconds(FLASH_TIME);
         }
-        foreach (var r in rends) r.enabled = true;
+        SetVisible(true);
     }
 
-    void Win()
+    void SetVisible(bool visible)
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        foreach (Renderer r in rends) r.enabled = visible;
     }
+
+    void Win() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
 
     IEnumerator AttackLoop()
     {
@@ -105,16 +97,14 @@ public class Boss : MonoBehaviour
             bool phase2 = hp <= Stats.maxHp / 2;
             int shots = phase2 ? Stats.phase2Shots : Stats.phase1Shots;
 
-            if (Random.value < 0.5f)
-                yield return StartCoroutine(Fan(shots));
-            else
-                yield return StartCoroutine(Rain(shots));
+            if (Random.value < 0.5f) Fan(shots);
+            else yield return Rain(shots);
 
             yield return new WaitForSeconds(phase2 ? Stats.phase2Pause : Stats.phase1Pause);
         }
     }
 
-    IEnumerator Fan(int n)
+    void Fan(int n)
     {
         Vector3 to = player.position - firePoint.position;
         to.y = 0f;
@@ -124,22 +114,17 @@ public class Boss : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             float angle = (i - (n - 1) / 2f) * Stats.fanSpreadAngle;
-            Instantiate(fireballPrefab, firePoint.position,
-                        baseRot * Quaternion.Euler(0f, angle, 0f));
+            Instantiate(fireballPrefab, firePoint.position, baseRot * Quaternion.Euler(0f, angle, 0f));
         }
-        yield return null;
     }
 
     IEnumerator Rain(int n)
     {
         Vector3 c = arenaCenter ? arenaCenter.position : Vector3.zero;
-        int count = n * Stats.rainDropsPerShot;
-
-        for (int i = 0; i < count; i++)
+        for (int i = 0; i < n * Stats.rainDropsPerShot; i++)
         {
             Vector2 r = Random.insideUnitCircle * Stats.arenaRadius;
             Vector3 p = c + new Vector3(r.x, Random.Range(Stats.rainHeightMin, Stats.rainHeightMax), r.y);
-
             Instantiate(fireballPrefab, p, Quaternion.Euler(90f, 0f, 0f));
             yield return new WaitForSeconds(Random.Range(Stats.rainDelayMin, Stats.rainDelayMax));
         }

@@ -60,9 +60,7 @@ public class RusherEnemy : MonoBehaviour
         agent.speed = next == State.Rush ? stats.attackMoveSpeed : stats.moveSpeed;
         if (next == State.Rush) lostTimer = 0f;
 
-        if (telegraph == null) return;
-        if (next == State.Aim) telegraph.StartWarning();
-        else telegraph.Clear();
+        if (telegraph != null) telegraph.SetWarning(next == State.Aim);
     }
 
     void UpdateWander()

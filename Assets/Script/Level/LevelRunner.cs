@@ -58,12 +58,22 @@ public class LevelRunner : MonoBehaviour
     {
         if (Level == null) return;
         GetComponent<HazardRain>().Begin(Level.hazards, config);
-        ShowMessage(string.Format(titleFormat, Level.levelNumber, Level.title));
+        ShowMessage(Loc.Format("msg_level_title", titleFormat, Level.levelNumber, LevelTitle(Level)));
     }
 
-    void OnEnable() { EnemyHealth.Died += OnEnemyDied; }
+    void OnEnable()
+    {
+        EnemyHealth.Died += OnEnemyDied;
+        Loc.Changed += UpdateCounter;
+    }
 
-    void OnDisable() { EnemyHealth.Died -= OnEnemyDied; }
+    void OnDisable()
+    {
+        EnemyHealth.Died -= OnEnemyDied;
+        Loc.Changed -= UpdateCounter;
+    }
+
+    public static string LevelTitle(LevelData level) => Loc.Get("level_title_" + level.levelNumber, level.title);
 
     void OnDestroy()
     {
@@ -131,7 +141,9 @@ public class LevelRunner : MonoBehaviour
     void UpdateCounter()
     {
         if (counterText == null) return;
-        counterText.text = alive == 0 ? exitOpenText : string.Format(enemiesFormat, alive);
+        counterText.text = alive == 0
+            ? Loc.Get("msg_exit_open", exitOpenText)
+            : Loc.Format("lbl_enemies", enemiesFormat, alive);
     }
 
     public void OnExitReached()
@@ -144,7 +156,8 @@ public class LevelRunner : MonoBehaviour
 
         int score = CalculateScore();
         bool isNewBest = SaveSystem.RecordLevelComplete(Level.levelNumber, score, Level.levelNumber + 1);
-        string result = string.Format(resultFormat, score, isNewBest ? newBestText : "");
+        string newBest = isNewBest ? Loc.Get("msg_new_best", newBestText) : "";
+        string result = Loc.Format("msg_level_done_score", resultFormat, score, newBest);
         if (player != null) player.ShowResult(result);
         else ShowMessage(result);
         StartCoroutine(GoNextAfterDelay());
@@ -164,6 +177,7 @@ public class LevelRunner : MonoBehaviour
     IEnumerator GoNextAfterDelay()
     {
         yield return new WaitForSecondsRealtime(config.resultScreenTime);
+        AdService.TryShowInterstitial();   // natural break: results are closed, at most one per 3 min
         LevelFlow.GoToNextAfter(Level.levelNumber);
     }
 

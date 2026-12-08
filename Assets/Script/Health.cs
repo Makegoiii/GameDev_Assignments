@@ -1,39 +1,38 @@
 using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Health : MonoBehaviour
 {
-    public int MaxHp => GameConfig.Instance.player.maxHp;
-    public int Hp => hp;
+    const float BODY_CENTER = 1f;
 
     public static event Action Damaged;
 
-    const float BODY_CENTER = 1f;
-    Vector3 Center => transform.position + Vector3.up * BODY_CENTER;
+    public int MaxHp => GameConfig.Instance.player.maxHp;
+    public int Hp { get; private set; }
 
-    int hp;
     bool invincible;
     Renderer[] renderers;
 
+    Vector3 Center => transform.position + Vector3.up * BODY_CENTER;
+
     void Start()
     {
-        hp = MaxHp;
+        Hp = MaxHp;
         renderers = GetComponentsInChildren<Renderer>();
-        Debug.Log("HP: " + hp);
     }
 
     public void TakeDamage(int dmg)
     {
         if (invincible) return;
 
-        hp -= dmg;
-        Debug.Log("OUCH! HP: " + hp);
-
-        if (hp <= 0)
+        Hp -= dmg;
+        if (Hp <= 0)
         {
-            GameOver();
+            Hp = 0;
+            Sfx.Play(SoundEvent.PlayerDeath);
+            Sfx.Play(SoundEvent.Lose);
+            DeathScreen.Open(this);   // Restart / Menu, or "+1 life (ad)" if a rewarded ad is ready
             return;
         }
         Sfx.Play(SoundEvent.PlayerHurt);
@@ -42,10 +41,18 @@ public class Health : MonoBehaviour
         StartCoroutine(Invincibility());
     }
 
+    // Called only from the rewarded ad's reward callback (DeathScreen.GiveReward).
+    public void Revive(int hp)
+    {
+        Hp = Mathf.Clamp(hp, 1, MaxHp);
+        Fx.Burst(FxEvent.Heal, Center);
+        StopAllCoroutines();
+        StartCoroutine(Invincibility());   // a short safe moment after coming back
+    }
+
     public void Heal(int amount)
     {
-        hp = Mathf.Min(hp + amount, MaxHp);
-        Debug.Log("HEAL! HP: " + hp);
+        Hp = Mathf.Min(Hp + amount, MaxHp);
         Sfx.Play(SoundEvent.Heal);
         Fx.Burst(FxEvent.Heal, Center);
     }
@@ -66,17 +73,9 @@ public class Health : MonoBehaviour
         invincible = false;
     }
 
-    void SetVisible(bool v)
+    void SetVisible(bool visible)
     {
         foreach (Renderer r in renderers)
-            if (r != null) r.enabled = v;
-    }
-
-    void GameOver()
-    {
-        Debug.Log("GAME OVER");
-        Sfx.Play(SoundEvent.PlayerDeath);
-        Sfx.Play(SoundEvent.Lose);
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            if (r != null) r.enabled = visible;
     }
 }

@@ -2,25 +2,20 @@ using UnityEngine;
 
 public class Fireball : Hazard
 {
-    protected override void Start()
+    protected override void OnEnable()
     {
-        base.Start();
+        base.OnEnable();
         GetComponent<Rigidbody>().linearVelocity = transform.forward * GameConfig.Instance.boss.fireballSpeed;
     }
 
     void OnTriggerEnter(Collider c)
     {
-        if (c.GetComponentInParent<Boss>()) return;
-        if (c.isTrigger) return;
+        if (c.isTrigger || c.GetComponentInParent<Boss>()) return;
 
         Health h = c.GetComponentInParent<Health>();
         if (h != null) OnHitPlayer(h);
-
-        Destroy(gameObject);
+        PrefabPool.Despawn(gameObject);
     }
 
-    protected override void OnHitPlayer(Health player)
-    {
-        player.TakeDamage(GameConfig.Instance.boss.fireballDamage);
-    }
+    protected override void OnHitPlayer(Health player) => player.TakeDamage(GameConfig.Instance.boss.fireballDamage);
 }

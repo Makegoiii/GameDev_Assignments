@@ -100,3 +100,18 @@ Format: date — what I asked the agent — what it got wrong — what I changed
 2026-12-02  Mouse look felt slow and not like CS: on PC it was the phone drag (hold left mouse on the right half) with
             touchSensitivity. Now on PC the cursor is locked and any mouse move turns the camera (mouseSensitivity 0.25),
             left click now shoots too (only while locked). [ / ] change sensitivity, saved in PlayerPrefs. Esc/pause frees the cursor. Phone unchanged.
+
+2026-12-08  W14 Ads. Asked Claude Code for the A14-15 release pass. Rewarded "+1 life" lives on a new death screen (before: instant
+            scene reload). The life is given only in the Show(reward) callback, never in OnAdFullScreenContentClosed; once per level.
+            Interstitial only after the results screen, 180 s cooldown shared with the rewarded ad. Banner in menu + win only.
+            Ads code is its own assembly (Game.Ads) with a versionDefine, so the game still compiles without the plugin.
+2026-12-08  W14 Ads. Agent's first AdService.Boot reset "wantsBanner" after AdPlacements had already asked for the menu banner
+            (both run AfterSceneLoad, order not fixed) -> reset moved to SubsystemRegistration. UMP: Google says consent from an
+            earlier launch still counts, so ads may start even when ConsentInformation.Update fails (the lecture code returns).
+2026-12-08  W15 Pool. Pooled what spawns > 1/s: tracers (spray ~10/s, were new GameObject + Destroy), enemy bullets, hazard rain,
+            bomb explosions. Copies are instantiated under an inactive holder so OnEnable (which arms the despawn timer) never runs
+            before PooledObject exists. Hazard Start -> OnEnable, bombs reset "armed". Double release guarded (two hits, one frame).
+2026-12-08  W15 Store/Loc. Name: 7 Qaraqshy (menu title), package com.makegoiii.qaraqshy. Agent's Russian short description was
+            82 characters -> cut to 77 (limit 80). Builder crashed creating locale assets: Locale.CreateLocale gives an empty
+            name -> named "Kazakh (kk)" etc. LiberationSans.ttf already has all nine Kazakh letters (checked its cmap), so the
+            new font asset is built from it. Kazakh texts still to be read by me before the release.
