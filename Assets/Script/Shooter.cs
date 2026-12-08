@@ -16,6 +16,7 @@ public class Shooter : MonoBehaviour
     PlayerLook look;
     Collider[] ownColliders;
     Material tracerMaterial;
+    LineRenderer tracerTemplate;   // inactive; the pool makes copies of it
     float nextShot;
     float lastShotTime = float.NegativeInfinity;
     float sprayHeat;
@@ -35,7 +36,11 @@ public class Shooter : MonoBehaviour
         ownColliders = GetComponentsInChildren<Collider>(true);
         Ammo = stats.magazineSize;
         Shader unlit = Shader.Find("Sprites/Default");
-        if (unlit != null) tracerMaterial = new Material(unlit);
+        if (unlit != null)
+        {
+            tracerMaterial = new Material(unlit);
+            tracerTemplate = CreateTracerTemplate();
+        }
         CrosshairHud.Create(this);
     }
 
@@ -146,18 +151,28 @@ public class Shooter : MonoBehaviour
         return best;
     }
 
-    void ShowTracer(Vector3 from, Vector3 to)
+    LineRenderer CreateTracerTemplate()
     {
-        if (tracerMaterial == null) return;
-        LineRenderer line = new GameObject("Tracer").AddComponent<LineRenderer>();
+        GameObject go = new GameObject("TracerTemplate");
+        go.SetActive(false);
+        go.transform.SetParent(transform, false);
+        LineRenderer line = go.AddComponent<LineRenderer>();
         line.sharedMaterial = tracerMaterial;
         line.startColor = line.endColor = TRACER_COLOR;
         line.startWidth = line.endWidth = TRACER_WIDTH;
         line.positionCount = 2;
+        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return line;
+    }
+
+    // One tracer per shot (up to ~10 / s while spraying): pooled, not new GameObject + Destroy.
+    void ShowTracer(Vector3 from, Vector3 to)
+    {
+        if (tracerTemplate == null) return;
+        LineRenderer line = PrefabPool.Spawn(tracerTemplate, from, Quaternion.identity);
         line.SetPosition(0, from);
         line.SetPosition(1, to);
-        line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        Destroy(line.gameObject, stats.tracerTime);
+        PrefabPool.DespawnAfter(line.gameObject, stats.tracerTime);
     }
 
     void OnDestroy()

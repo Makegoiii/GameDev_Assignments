@@ -25,7 +25,7 @@ public class HazardRain : MonoBehaviour
         while (true)
         {
             Hazard prefab = PickPrefab();
-            if (prefab != null) Instantiate(prefab, RandomPoint(), Quaternion.identity);
+            if (prefab != null) PrefabPool.Spawn(prefab, RandomPoint(), Quaternion.identity);
 
             if (Time.time >= nextRamp)
             {

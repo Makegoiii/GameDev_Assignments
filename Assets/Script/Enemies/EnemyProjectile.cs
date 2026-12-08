@@ -11,7 +11,7 @@ public class EnemyProjectile : MonoBehaviour
         Rigidbody rb = GetComponent<Rigidbody>();
         rb.useGravity = false;
         rb.linearVelocity = transform.forward * speed;
-        Destroy(gameObject, lifeTime);
+        PrefabPool.DespawnAfter(gameObject, lifeTime);
     }
 
     void OnTriggerEnter(Collider c)
@@ -22,6 +22,6 @@ public class EnemyProjectile : MonoBehaviour
         Health h = c.GetComponentInParent<Health>();
         if (h != null) h.TakeDamage(damage);
         else Fx.Burst(FxEvent.Impact, transform.position);
-        Destroy(gameObject);
+        PrefabPool.Despawn(gameObject);
     }
 }

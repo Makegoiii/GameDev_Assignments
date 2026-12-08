@@ -19,6 +19,12 @@ public class Telegraph : MonoBehaviour
         SetColor(normalColor);
     }
 
+    public void SetWarning(bool on)
+    {
+        if (on) StartWarning();
+        else Clear();
+    }
+
     public void StartWarning()
     {
         if (blinking) return;
@@ -44,6 +50,7 @@ public class Telegraph : MonoBehaviour
     void SetColor(Color c)
     {
         if (bodies == null) return;
+        block ??= new MaterialPropertyBlock();   // scripts recompiled during Play mode lose it
         foreach (Renderer r in bodies)
         {
             if (r == null) continue;
